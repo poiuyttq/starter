@@ -27,23 +27,21 @@ git push -u origin intensive-2026-a-alpha
 ## Запуск
 
 ```bash
-cp .env.example .env.local        # DATABASE_URL
-docker compose up -d db           # PostgreSQL :5432
 npm i
-npm run dev                       # http://localhost:3000
+npm run dev        # http://localhost:3000
 ```
 
 Локально: **http://localhost:3000**. Общий стенд: **http://pet4ru-starter.tech:3000/**. В исходном `develop` четыре из девяти базовых тестов падают до реализации задач.
 
 Всё в контейнерах (прод): `docker compose -f compose.prod.yml up -d --build`.
 
-## Задачи (20–40 минут)
+## Что реализовано
 
-| # | Файл | Что | Время |
-|---|---|---|---|
-| 1 | `lib/post-input.ts` | `parsePost` через `PostInput.safeParse` | 10–15 |
-| 2 | `lib/message-input.ts` | `parseMessage` через `MessageInput.safeParse` | 5–10 |
-| 3 | `lib/sse.ts` | `formatSse`: `data: <json>\n\n` | 5–10 |
+- App Router: `/`, `/posts/[id]`, `/chat`.
+- Server Components читают данные напрямую (`lib/store`).
+- Route handlers: `GET/POST /api/posts`, `GET/DELETE /api/posts/[id]`, `GET/POST /api/chat`, SSE `/api/chat/stream`.
+- Валидация zod, коды 200/201/204/400/404.
+- Чат: SSE + `EventSource`, история из файла.
 
 ## Фича Эпсилон: сортировка постов
 
@@ -55,6 +53,8 @@ npm run dev                       # http://localhost:3000
 npm test           # 9 базовых тестов и 3 теста сортировки
 npm run typecheck
 npm run build
-bash scripts/acceptance.sh
-docker compose exec db psql -U postgres -d blog -c 'select count(*) from posts;'
 ```
+
+## Ограничения
+
+JSON-хранилище (`data/db.json`), один инстанс SSE, без авторизации.
