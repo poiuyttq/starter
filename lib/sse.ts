@@ -1,4 +1,3 @@
-/** Формат кадра SSE: data + JSON + пустая строка. */
 export function formatSse(payload: unknown): string {
   return `data: ${JSON.stringify(payload)}\n\n`;
 }

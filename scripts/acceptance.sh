@@ -27,7 +27,13 @@ create=$(curl -s -X POST "$BASE/api/posts" -H 'Content-Type: application/json' \
   -d '{"title":"Smoke","body":"test","author":"QA"}')
 id=$(printf '%s' "$create" | sed -E 's/.*"id":"([^"]+)".*/\1/')
 
-check "create 201" 201 "$(code -X POST "$BASE/api/posts" -H 'Content-Type: application/json' -d '{"title":"S2","body":"b","author":"QA"}')"
+second=$(curl -s -w '\n%{http_code}' -X POST "$BASE/api/posts" -H 'Content-Type: application/json' \
+  -d '{"title":"S2","body":"b","author":"QA"}')
+second_body="${second%$'\n'*}"
+second_status="${second##*$'\n'}"
+second_id=$(printf '%s' "$second_body" | sed -E 's/.*"id":"([^"]+)".*/\1/')
+
+check "create 201" 201 "$second_status"
 check "list 200" 200 "$(code "$BASE/api/posts")"
 
 if [[ -n "$id" && "$id" != "$create" ]]; then
@@ -38,9 +44,17 @@ else
   echo "  ✗ не удалось получить id поста"; fail=$((fail + 1))
 fi
 
+if [[ -n "$second_id" && "$second_id" != "$second_body" ]]; then
+  check "cleanup created post" 204 "$(code -X DELETE "$BASE/api/posts/$second_id")"
+else
+  echo "  ✗ не удалось получить id тестового поста"; fail=$((fail + 1))
+fi
+
 check "missing 404" 404 "$(code "$BASE/api/posts/no-such-id")"
 
-if curl -sN --max-time 2 "$BASE/api/chat/stream" | grep -qm1 'data: {"type":"ready"}'; then
+curl_status=0
+sse=$(curl -sN --max-time 2 "$BASE/api/chat/stream") || curl_status=$?
+if [[ "$sse" == *'data: {"type":"ready"}'* ]] && [[ $curl_status -eq 0 || $curl_status -eq 28 ]]; then
   echo "  ✓ SSE ready"; pass=$((pass + 1))
 else
   echo "  ✗ SSE ready"; fail=$((fail + 1))

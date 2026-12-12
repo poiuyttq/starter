@@ -55,8 +55,17 @@ paths:
     get:
       tags: [posts]
       summary: Список постов
-      description: Новые сверху (ORDER BY created_at DESC).
+      description: По умолчанию новые сверху; поддерживается сортировка по заголовку.
       operationId: listPosts
+      parameters:
+        - name: sort
+          in: query
+          description: Критерий сортировки. Неизвестные значения трактуются как date.
+          required: false
+          schema:
+            type: string
+            enum: [date, title]
+            default: date
       responses:
         '200':
           description: Массив постов (может быть пустым)

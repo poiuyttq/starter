@@ -39,6 +39,7 @@ body {
 
 input,
 textarea,
+select,
 button {
   font: inherit;
 }
@@ -52,6 +53,20 @@ textarea {
   margin-bottom: 8px;
   border: 1px solid #cbd2d9;
   border-radius: 6px;
+}
+
+.sort-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.sort-control select {
+  padding: 6px 8px;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  background: #fff;
 }
 
 button {

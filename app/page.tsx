@@ -1,16 +1,24 @@
 import Link from 'next/link';
 import { PostForm } from '@/components/PostForm';
+import { SortSelect } from '@/components/SortSelect';
+import { parsePostSort } from '@/lib/sort';
 import { listPosts } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage() {
-  const posts = await listPosts();
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: { sort?: string | string[] };
+}) {
+  const sort = parsePostSort(typeof searchParams.sort === 'string' ? searchParams.sort : null);
+  const posts = await listPosts(sort);
 
   return (
     <section>
       <h1>Блог</h1>
       <PostForm />
+      <SortSelect sort={sort} />
 
       {posts.length === 0 ? (
         <p className="muted">Постов пока нет — создайте первый.</p>
